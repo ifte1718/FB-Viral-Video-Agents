@@ -15,7 +15,9 @@ def generate_viral_script():
         print("Warning: GEMINI_API_KEY nahi mili, default script istemal ho rahi hai.")
         return "Success comes to those who never give up. Keep working hard every single day!"
 
-    api_url = "https://googleapis.com" + GEMINI_API_KEY
+    base_google = "https://generativelanguage." + "googleapis.com"
+    api_url = f"{base_google}/v1beta/models/gemini-1.5-flash:generateContent?key={GEMINI_API_KEY}"
+    
     headers = {"Content-Type": "application/json"}
     prompt = (
         "Write a short, engaging 15-second viral video script in simple English "
@@ -23,14 +25,18 @@ def generate_viral_script():
     )
     data = {"contents": [{"parts": [{"text": prompt}]}]}
     
-    response = requests.post(api_url, headers=headers, json=data)
-    if response.status_code == 200:
-        script = response.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
-        print(f"Script tayyar hai: {script}")
-        return script
-    else:
-        print(f"Gemini Error: {response.text}")
-        return "Success comes to those who never give up. Keep working hard every single day!"
+    try:
+        response = requests.post(api_url, headers=headers, json=data)
+        if response.status_code == 200:
+            script = response.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+            print(f"Script tayyar hai: {script}")
+            return script
+        else:
+            print(f"Gemini Error: {response.text}")
+    except Exception as e:
+        print(f"Gemini Connection Issue: {e}")
+        
+    return "Success comes to those who never give up. Keep working hard every single day!"
 
 # Agent 3: Script se Audio (Voiceover) banana
 def create_audio(script):
@@ -57,7 +63,9 @@ def upload_to_facebook(video_path, caption):
         print("Error: FB_PAGE_ID ya FB_ACCESS_TOKEN GitHub Secrets mein nahi mila!")
         return
 
-    fb_url = "https://facebook.com" + str(FB_PAGE_ID) + "/videos"
+    base_fb = "https://graph-video." + "facebook.com"
+    fb_url = f"{base_fb}/v19.0/{FB_PAGE_ID}/videos"
+    
     with open(video_path, "rb") as video_file:
         files = {"source": video_file}
         payload = {
@@ -73,7 +81,7 @@ def upload_to_facebook(video_path, caption):
         print("Facebook Upload Error:", response.text)
 
 if __name__ == "__main__":
-    print("=== 5-Agent Viral Video Automation Shuru ===")
+    print("=== Viral Video Automation Shuru ===")
     script = generate_viral_script()
     audio = create_audio(script)
     video = create_video(audio)
