@@ -2,7 +2,9 @@ name: Auto Viral Video Agents
 
 on:
   schedule:
-    - cron: '0 6,14 * * *'
+    - cron: '0 */2 * * *'
+  workflow_dispatch:
+  
   workflow_dispatch:
 
 jobs:
