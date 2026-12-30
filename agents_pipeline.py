@@ -6,21 +6,24 @@ from moviepy.editor import ColorClip, AudioFileClip
 # GitHub Secrets se Keys lena
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 FB_PAGE_ID = os.getenv("FB_PAGE_ID")
-# Dono mumkinah naam check kar rahe hain taake koi error na aaye
 FB_ACCESS_TOKEN = os.getenv("FB_ACCESS_TOKEN") or os.getenv("FB_PAGE_TOKEN")
 
-# Agent 1 & 2: Gemini se Viral Topic aur Script likhwana
+# Agent 1 & 2: Gemini se Viral Script likhwana
 def generate_viral_script():
     print("Agent 1 & 2: Gemini se viral script likhwa raha hai...")
-    url = f"https://googleapis.com{GEMINI_API_KEY}"
+    if not GEMINI_API_KEY:
+        print("Warning: GEMINI_API_KEY nahi mili, default script istemal ho rahi hai.")
+        return "Success comes to those who never give up. Keep working hard every single day!"
+
+    api_url = "https://googleapis.com" + GEMINI_API_KEY
     headers = {"Content-Type": "application/json"}
     prompt = (
-        "Write a short, engaging 15-second viral video script in simple English or Roman Urdu "
-        "about an amazing life hack or motivational fact. Only return the spoken text, no hashtags or titles."
+        "Write a short, engaging 15-second viral video script in simple English "
+        "about a powerful life lesson or motivational fact. Only return the spoken text, no hashtags or titles."
     )
     data = {"contents": [{"parts": [{"text": prompt}]}]}
     
-    response = requests.post(url, headers=headers, json=data)
+    response = requests.post(api_url, headers=headers, json=data)
     if response.status_code == 200:
         script = response.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
         print(f"Script tayyar hai: {script}")
@@ -42,7 +45,6 @@ def create_video(audio_path):
     print("Agent 4: Video tayyar kar raha hai...")
     video_path = "final_viral_video.mp4"
     audio = AudioFileClip(audio_path)
-    # 1080x1920 (Reels/Shorts size) ka dark blue background video
     clip = ColorClip(size=(1080, 1920), color=(15, 23, 42), duration=audio.duration)
     clip = clip.set_audio(audio)
     clip.write_videofile(video_path, fps=24, codec="libx264", audio_codec="aac")
@@ -55,14 +57,14 @@ def upload_to_facebook(video_path, caption):
         print("Error: FB_PAGE_ID ya FB_ACCESS_TOKEN GitHub Secrets mein nahi mila!")
         return
 
-    url = f"https://facebook.com{FB_PAGE_ID}/videos"
+    fb_url = "https://facebook.com" + str(FB_PAGE_ID) + "/videos"
     with open(video_path, "rb") as video_file:
         files = {"source": video_file}
         payload = {
             "description": f"{caption}\n\n#Motivation #Viral #AI #Reels",
             "access_token": FB_ACCESS_TOKEN
         }
-        response = requests.post(url, files=files, data=payload)
+        response = requests.post(fb_url, files=files, data=payload)
         
     if response.status_code == 200:
         print("MUBARAK HO! Video Facebook Page par kamyabi se post ho gayi hai!")
