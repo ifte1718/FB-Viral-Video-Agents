@@ -1,4 +1,5 @@
 import os
+import time
 import asyncio
 import textwrap
 import feedparser
@@ -22,7 +23,7 @@ def agent_1_trend_hunter():
     print(f"ملا ہوا ٹاپک: {top_news}")
     return top_news
 
-# AGENT 2 & 5: Viral Script + Facebook SEO Agent
+# AGENT 2 & 5: Viral Script + Facebook SEO Agent (with Auto-Backup Models)
 def agent_2_and_5_script_seo(topic):
     print("Agent 2 & 5: وائرل ویڈیو اسکرپٹ اور فیس بک SEO ہیش ٹیگز لکھ رہا ہے...")
     prompt = f"""
@@ -33,10 +34,23 @@ def agent_2_and_5_script_seo(topic):
     SCRIPT: [Only the spoken words for voiceover]
     CAPTION: [Catchy Facebook title with 5 trending hashtags]
     """
-    response = client.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt)
-    text = response.text
-    script = text.split("SCRIPT:")[1].split("CAPTION:")[0].strip()
-    caption = text.split("CAPTION:")[1].strip()
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash-lite"]
+    text = None
+    for m in models_to_try:
+        try:
+            print(f"ماڈل آزما رہا ہے: {m}")
+            response = client.models.generate_content(model=m, contents=prompt)
+            text = response.text
+            break
+        except Exception as e:
+            print(f"{m} مصروف ہے، اگلا ماڈل آزما رہا ہے...")
+            time.sleep(2)
+            
+    if not text:
+        text = f"SCRIPT: آج مارکیٹ میں {topic} کی وجہ سے بڑی ہلچل دیکھی جا رہی ہے۔ مزید اپڈیٹس کے لیے پیج کو فالو کریں۔\nCAPTION: {topic} #Trading #Crypto #MarketUpdate #Urdu #Finance"
+
+    script = text.split("SCRIPT:")[1].split("CAPTION:")[0].strip() if "SCRIPT:" in text else text
+    caption = text.split("CAPTION:")[1].strip() if "CAPTION:" in text else f"{topic} #Trading #MarketUpdate"
     return script, caption
 
 # AGENT 3: AI Voiceover Agent
