@@ -1,10 +1,12 @@
 import os
 import asyncio
+import textwrap
 import feedparser
 import requests
+from PIL import Image, ImageDraw, ImageFont
 from google import genai
 import edge_tts
-from moviepy.editor import ColorClip, AudioFileClip, TextClip, CompositeVideoClip
+from moviepy.editor import ImageClip, AudioFileClip
 
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 FB_PAGE_ID = os.environ.get("FB_PAGE_ID")
@@ -44,18 +46,22 @@ async def agent_3_voiceover(script_text, output_audio="voice.mp3"):
     await communicate.save(output_audio)
     return output_audio
 
-# AGENT 4: Video Assembly Agent (9:16 Reels)
+# AGENT 4: Video Assembly Agent
 def agent_4_video_maker(audio_path, topic_title, output_video="final_reel.mp4"):
-    print("Agent 4: ویڈیو کلپس اور آواز جوڑ کر MP4 تیار کر رہا ہے...")
+    print("Agent 4: ویڈیو امیج اور آواز جوڑ کر MP4 تیار کر رہا ہے...")
     audio = AudioFileClip(audio_path)
     duration = audio.duration
-    bg_clip = ColorClip(size=(1080, 1920), color=(15, 23, 42), duration=duration)
-    txt_clip = TextClip(
-        topic_title[:60], fontsize=55, color='white', font='DejaVu-Sans-Bold',
-        method='caption', size=(900, None)
-    ).set_position('center').set_duration(duration)
-    final_video = CompositeVideoClip([bg_clip, txt_clip]).set_audio(audio)
-    final_video.write_videofile(output_video, fps=24, codec="libx264", audio_codec="aac")
+    
+    img = Image.new("RGB", (1080, 1920), color=(15, 23, 42))
+    draw = ImageDraw.Draw(img)
+    font = ImageFont.load_default(size=55)
+    
+    wrapped_text = "\n".join(textwrap.wrap(topic_title, width=28))
+    draw.multiline_text((100, 750), wrapped_text, fill=(255, 255, 255), font=font, spacing=20)
+    img.save("bg_frame.png")
+    
+    video = ImageClip("bg_frame.png").set_duration(duration).set_audio(audio)
+    video.write_videofile(output_video, fps=24, codec="libx264", audio_codec="aac")
     return output_video
 
 # AGENT 6 & 7: Facebook Publisher & Algorithm Booster Agent
