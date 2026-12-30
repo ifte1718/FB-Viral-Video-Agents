@@ -16,7 +16,7 @@ def generate_viral_script():
         return "Success comes to those who never give up. Keep working hard every single day!"
 
     base_google = "https://generativelanguage." + "googleapis.com"
-    api_url = f"{base_google}/v1beta/models/gemini-1.5-flash:generateContent?key={GEMINI_API_KEY}"
+    api_url = f"{base_google}/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
     
     headers = {"Content-Type": "application/json"}
     prompt = (
