@@ -33,7 +33,7 @@ def agent_2_and_5_script_seo(topic):
     SCRIPT: [Only the spoken words for voiceover]
     CAPTION: [Catchy Facebook title with 5 trending hashtags]
     """
-    response = client.models.generate_content(model="gemini-2.5-flash", contents=prompt)
+    response = client.models.generate_content(model="gemini-3.5-flash-lite", contents=prompt)
     text = response.text
     script = text.split("SCRIPT:")[1].split("CAPTION:")[0].strip()
     caption = text.split("CAPTION:")[1].strip()
