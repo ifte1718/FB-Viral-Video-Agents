@@ -3,20 +3,16 @@ import requests
 from gtts import gTTS
 from moviepy.editor import ColorClip, AudioFileClip
 
-# GitHub Secrets se Keys lena
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-FB_PAGE_ID = os.getenv("FB_PAGE_ID")
 FB_ACCESS_TOKEN = os.getenv("FB_ACCESS_TOKEN") or os.getenv("FB_PAGE_TOKEN")
 
-# Agent 1 & 2: Gemini se Viral Script likhwana
 def generate_viral_script():
     print("Agent 1 & 2: Gemini se viral script likhwa raha hai...")
     if not GEMINI_API_KEY:
-        print("Warning: GEMINI_API_KEY nahi mili, default script istemal ho rahi hai.")
         return "Success comes to those who never give up. Keep working hard every single day!"
 
     base_google = "https://generativelanguage." + "googleapis.com"
-    api_url = f"{base_google}/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_API_KEY}"
+    api_url = f"{base_google}/v1beta/models/gemini-3.5-flash-lite:generateContent?key={GEMINI_API_KEY}"
     
     headers = {"Content-Type": "application/json"}
     prompt = (
@@ -38,7 +34,6 @@ def generate_viral_script():
         
     return "Success comes to those who never give up. Keep working hard every single day!"
 
-# Agent 3: Script se Audio (Voiceover) banana
 def create_audio(script):
     print("Agent 3: Voiceover audio bana raha hai...")
     audio_path = "voiceover.mp3"
@@ -46,7 +41,6 @@ def create_audio(script):
     tts.save(audio_path)
     return audio_path
 
-# Agent 4: Audio se Video (MP4) banana
 def create_video(audio_path):
     print("Agent 4: Video tayyar kar raha hai...")
     video_path = "final_viral_video.mp4"
@@ -56,15 +50,15 @@ def create_video(audio_path):
     clip.write_videofile(video_path, fps=24, codec="libx264", audio_codec="aac")
     return video_path
 
-# Agent 5: Facebook Page par Video Upload karna
 def upload_to_facebook(video_path, caption):
     print("Agent 5: Facebook Page par video upload kar raha hai...")
-    if not FB_PAGE_ID or not FB_ACCESS_TOKEN:
-        print("Error: FB_PAGE_ID ya FB_ACCESS_TOKEN GitHub Secrets mein nahi mila!")
+    if not FB_ACCESS_TOKEN:
+        print("Error: FB_ACCESS_TOKEN GitHub Secrets mein nahi mila!")
         return
 
     base_fb = "https://graph-video." + "facebook.com"
-    fb_url = f"{base_fb}/v19.0/{FB_PAGE_ID}/videos"
+    # 'me' istemal karne se Page Access Token khud apne page ko pehchan leta hai
+    fb_url = f"{base_fb}/v19.0/me/videos"
     
     with open(video_path, "rb") as video_file:
         files = {"source": video_file}
