@@ -22,11 +22,12 @@ def generate_script():
     topic = random.choice(topics)
     
     if AI_API_KEY:
-        url = f"https://googleapis.com{AI_API_KEY}"
+        url = "https://googleapis.com"
+        params = {"key": AI_API_KEY}
         prompt = f"Write a gripping 25-second viral English short story script about: {topic}. Only return the spoken narration text without titles, emojis, or stage directions."
         payload = {"contents": [{"parts": [{"text": prompt}]}]}
         try:
-            res = requests.post(url, json=payload, timeout=30)
+            res = requests.post(url, params=params, json=payload, timeout=30)
             if res.status_code == 200:
                 script = res.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
                 print(f"Script Ready: {script}")
@@ -44,10 +45,15 @@ async def create_voiceover(text, output_audio="voice.mp3"):
     await communicate.save(output_audio)
     print("Voiceover مکمل ہو گیا!")
 
-def download_clips(query):
+def download_clips():
     print("Agent 4A: Pixabay سے ویڈیو کلپس ڈاؤن لوڈ ہو رہے ہیں...")
-    url = f"https://pixabay.com{PIXABAY_API_KEY}&q=europe+architecture+travel&per_page=6"
-    res = requests.get(url, timeout=30).json()
+    url = "https://pixabay.com"
+    params = {
+        "key": PIXABAY_API_KEY,
+        "q": "europe architecture travel",
+        "per_page": 6
+    }
+    res = requests.get(url, params=params, timeout=30).json()
     hits = res.get("hits", [])
     
     if len(hits) < 4:
@@ -92,9 +98,9 @@ def upload_to_facebook(video_path, topic):
         print("ERROR: GitHub Secrets میں FB_PAGE_ID یا FB_ACCESS_TOKEN موجود نہیں ہے!")
         return
 
-    url = f"https://facebook.com{FB_PAGE_ID}/videos"
+    url = "https://facebook.com" + str(FB_PAGE_ID).strip() + "/videos"
     payload = {
-        "access_token": FB_ACCESS_TOKEN,
+        "access_token": str(FB_ACCESS_TOKEN).strip(),
         "description": f"Incredible European Secrets: {topic} 🤯✨ #europe #history #facts #travel #viral"
     }
     
@@ -113,7 +119,6 @@ def upload_to_facebook(video_path, topic):
 if __name__ == "__main__":
     script_text, topic_name = generate_script()
     asyncio.run(create_voiceover(script_text))
-    clips = download_clips(topic_name)
+    clips = download_clips()
     build_video(clips)
     upload_to_facebook("final_viral_video.mp4", topic_name)
-     
