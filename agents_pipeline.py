@@ -6,7 +6,8 @@ import edge_tts
 from moviepy.editor import VideoFileClip, AudioFileClip, concatenate_videoclips
 
 # ---------- CONFIG ----------
-AI_API_KEY = os.environ["AI_API_KEY"]
+AI_API_KEY = os.environ["GEMINI_API_KEY"]
+
 PIXABAY_API_KEY = os.environ["PIXABAY_API_KEY"]
 FB_PAGE_ID = os.environ["FB_PAGE_ID"]
 FB_ACCESS_TOKEN = os.environ["FB_ACCESS_TOKEN"]
