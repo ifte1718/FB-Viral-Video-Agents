@@ -22,8 +22,8 @@ def generate_script():
     topic = random.choice(topics)
     
     if AI_API_KEY:
-        url = "https://googleapis.com"
-        params = {"key": AI_API_KEY}
+        url = "https://" + "https://googleapis.com"
+        params = {"key": str(AI_API_KEY).strip()}
         prompt = f"Write a gripping 25-second viral English short story script about: {topic}. Only return the spoken narration text without titles, emojis, or stage directions."
         payload = {"contents": [{"parts": [{"text": prompt}]}]}
         try:
@@ -47,15 +47,17 @@ async def create_voiceover(text, output_audio="voice.mp3"):
 
 def download_clips():
     print("Agent 4A: Pixabay سے ویڈیو کلپس ڈاؤن لوڈ ہو رہے ہیں...")
-    url = "https://pixabay.com"
+    url = "https://" + "https://pixabay.com"
     params = {
-        "key": PIXABAY_API_KEY,
+        "key": str(PIXABAY_API_KEY).strip(),
         "q": "europe architecture travel",
         "per_page": 6
     }
-    res = requests.get(url, params=params, timeout=30).json()
-    hits = res.get("hits", [])
-    
+    res = requests.get(url, params=params, timeout=30)
+    if res.status_code != 200:
+        raise Exception(f"Pixabay Error ({res.status_code}): {res.text}")
+        
+    hits = res.json().get("hits", [])
     if len(hits) < 4:
         raise Exception("Pixabay سے کافی ویڈیو کلپس نہیں ملے۔ اپنی PIXABAY_API_KEY چیک کریں۔")
     
@@ -98,7 +100,7 @@ def upload_to_facebook(video_path, topic):
         print("ERROR: GitHub Secrets میں FB_PAGE_ID یا FB_ACCESS_TOKEN موجود نہیں ہے!")
         return
 
-    url = "https://facebook.com" + str(FB_PAGE_ID).strip() + "/videos"
+    url = "https://" + "https://facebook.com" + str(FB_PAGE_ID).strip() + "/videos"
     payload = {
         "access_token": str(FB_ACCESS_TOKEN).strip(),
         "description": f"Incredible European Secrets: {topic} 🤯✨ #europe #history #facts #travel #viral"
