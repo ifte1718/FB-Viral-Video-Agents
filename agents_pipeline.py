@@ -14,7 +14,7 @@ FB_ACCESS_TOKEN = os.environ["FB_ACCESS_TOKEN"]
 
 GEMINI_URL = (
     "https://generativelanguage.googleapis.com/v1beta/models/"
-    "gemini-2.5-flash:generateContent"
+    "gemini-2.0-flash:generateContent"
 )
 PIXABAY_URL = "https://pixabay.com/api/videos/"
 FB_VIDEO_URL = f"https://graph-video.facebook.com/v21.0/{FB_PAGE_ID}/videos"
@@ -68,8 +68,12 @@ def generate_script():
 
 # ---------- STEP 2: VOICEOVER ----------
 async def _tts(text, out_path):
-    communicate = edge_tts.Communicate(text, voice="en-US-ChristopherNeural")
+    voices = ["en-US-ChristopherNeural", "en-US-AriaNeural", "en-GB-RyanNeural", "en-US-GuyNeural", "en-GB-SoniaNeural"]
+    chosen_voice = random.choice(voices)
+    print(f"[VOICE] Using voice: {chosen_voice}")
+    communicate = edge_tts.Communicate(text, voice=chosen_voice)
     await communicate.save(out_path)
+    
 
 
 def generate_voiceover(text):
@@ -77,6 +81,7 @@ def generate_voiceover(text):
     asyncio.run(_tts(text, out_path))
     print(f"[VOICE] Saved {out_path}")
     return out_path
+    
 
 
 # ---------- STEP 3: STOCK CLIPS ----------
