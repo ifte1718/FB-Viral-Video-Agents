@@ -29,10 +29,10 @@ TOPICS = [
 VOICES = [
     "en-US-ChristopherNeural",
     "en-US-AriaNeural",
-    "en-GB-RyanNeural",
     "en-US-GuyNeural",
-    "en-GB-SoniaNeural",
-    "en-AU-WilliamNeural"
+    "en-US-JennyNeural",
+    "en-US-AndrewNeural",
+    "en-US-EmmaNeural"
 ]
 
 def generate_script():
@@ -67,10 +67,20 @@ def generate_script():
     return fallback, topic, search_query
 
 async def _create_tts(text, out_path):
-    chosen_voice = random.choice(VOICES)
-    print(f"[AGENT 3] Selected Voice: {chosen_voice}")
-    communicate = edge_tts.Communicate(text, voice=chosen_voice)
-    await communicate.save(out_path)
+    voice_list = VOICES.copy()
+    random.shuffle(voice_list)
+    for voice in voice_list:
+        try:
+            print(f"[AGENT 3] Trying Voice: {voice}")
+            communicate = edge_tts.Communicate(text, voice=voice)
+            await communicate.save(out_path)
+            if os.path.exists(out_path) and os.path.getsize(out_path) > 1000:
+                print(f"[AGENT 3] Success with Voice: {voice}")
+                return
+        except Exception as e:
+            print(f"[AGENT 3] Voice {voice} failed ({e}), trying next voice...")
+            await asyncio.sleep(2)
+    raise Exception("All Edge-TTS voices failed temporarily.")
 
 def generate_voiceover(text):
     out_path = "voice.mp3"
@@ -147,3 +157,4 @@ if __name__ == "__main__":
     clips = download_clips(query)
     final_mp4 = build_video(clips, audio_path)
     upload_to_facebook(final_mp4, topic_title)
+
